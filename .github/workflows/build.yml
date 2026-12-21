@@ -107,7 +107,7 @@ jobs:
           s = p.read_text(encoding="utf-8")
           s = s.replace(
               "import net.minecraft.network.chat.MutableComponent;\n",
-              "import net.minecraft.network.chat.MutableComponent;\nimport net.minecraft.resources.ResourceLocation;\n"
+              "import net.minecraft.network.chat.MutableComponent;\nimport net.minecraft.resources.Identifier;\n"
           )
           s = s.replace('super(Component.literal("Музыкальный плеер"));', 'super(ui("FonMusic Player"));')
           s = s.replace('MutableComponent text = Component.literal(cut(label, 17));', 'MutableComponent text = ui(cut(label, 17));')
@@ -115,7 +115,7 @@ jobs:
           s = s.replace('return Component.literal(cut(name, 40));', 'return ui(cut(name, 40));')
           s = s.replace(
               '    private MutableComponent trackLabel(String file) {',
-              '    private static MutableComponent ui(String value) {\n        return Component.literal(value).withStyle(style -> style.withFont(ResourceLocation.fromNamespaceAndPath("fonmusic", "inter")));\n    }\n\n    private MutableComponent trackLabel(String file) {'
+              '    private static MutableComponent ui(String value) {\n        return Component.literal(value).withStyle(style -> style.withFont(Identifier.fromNamespaceAndPath("fonmusic", "inter")));\n    }\n\n    private MutableComponent trackLabel(String file) {'
           )
           s = s.replace(
               '        // рамка и шапка\n        g.outline(left, top, W, H, ACCENT);\n        g.fill(left + 1, top + 1, left + W - 1, top + 22, HEADER_BG);\n        g.fill(left + 1, top + 22, left + W - 1, top + 23, ACCENT_DIM);',
