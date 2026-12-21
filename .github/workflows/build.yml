@@ -99,7 +99,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Apply glass UI redesign
+      - name: Apply custom UI font
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -116,10 +116,6 @@ jobs:
           s = s.replace(
               '    private MutableComponent trackLabel(String file) {',
               '    private static MutableComponent ui(String value) {\n        return Component.literal(value).withStyle(style -> style.withFont(Identifier.fromNamespaceAndPath("fonmusic", "inter")));\n    }\n\n    private MutableComponent trackLabel(String file) {'
-          )
-          s = s.replace(
-              '        // рамка и шапка\n        g.outline(left, top, W, H, ACCENT);\n        g.fill(left + 1, top + 1, left + W - 1, top + 22, HEADER_BG);\n        g.fill(left + 1, top + 22, left + W - 1, top + 23, ACCENT_DIM);',
-              '        // Frosted glass layers with translucent violet tint.\n        g.fill(left - 4, top - 4, left + W + 4, top + H + 4, 0x263A1C58);\n        g.fill(left, top, left + W, top + H, 0xC9161724);\n        g.fill(left + 2, top + 2, left + W - 2, top + 22, 0xB52B2540);\n        g.fill(left + 2, top + 23, left + W - 2, top + H - 2, 0x7A11131F);\n        g.outline(left, top, W, H, 0xD6D9B7FF);'
           )
           s = s.replace('g.text(this.font, "МУЗЫКАЛЬНЫЙ ПЛЕЕР",', 'g.text(this.font, ui("FonMusic Player"),')
           s = s.replace('g.text(this.font, hint,', 'g.text(this.font, ui(hint),')
