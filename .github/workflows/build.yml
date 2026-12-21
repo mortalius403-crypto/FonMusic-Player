@@ -99,6 +99,46 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Apply glass UI redesign
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("$PROJECT_DIR/src/main/java/com/example/fonmusic/PlayerScreen.java")
+          s = p.read_text()
+          s = s.replace("import net.minecraft.network.chat.MutableComponent;", "import net.minecraft.network.chat.MutableComponent;\\nimport net.minecraft.resources.ResourceLocation;")
+          s = s.replace("private static final int ACCENT = 0xFF8B6CFF;", "private static final int ACCENT = 0xFFE0B6FF;")
+          s = s.replace("private static final int ACCENT_DIM = 0xFF3A2F6B;", "private static final int ACCENT_DIM = 0x997D58B8;")
+          s = s.replace("private static final int HEADER_BG = 0xFF1A1330;", "private static final int HEADER_BG = 0xB51A1630;")
+          s = s.replace("super(Component.literal(\\\"Музыкальный плеер\\\"));", "super(ui(\\\"FonMusic Player\\\"));")
+          s = s.replace("MutableComponent text = Component.literal(cut(label, 17));", "MutableComponent text = ui(cut(label, 17));")
+          s = s.replace("return Component.literal(\\\"> \\" + cut(name, 38)).withStyle(ChatFormatting.GREEN);", "return ui(\\\"> \\" + cut(name, 38)).withStyle(ChatFormatting.GREEN);")
+          s = s.replace("return Component.literal(cut(name, 40));", "return ui(cut(name, 40));")
+          s = s.replace("    private MutableComponent trackLabel(String file) {", "    private static MutableComponent ui(String value) {\\n        return Component.literal(value).withStyle(style -> style.withFont(ResourceLocation.fromNamespaceAndPath(\\\"fonmusic\\\", \\\"inter\\\")));\\n    }\\n\\n    private MutableComponent trackLabel(String file) {")
+          s = s.replace("        // рамка и шапка\\n        g.outline(left, top, W, H, ACCENT);", "        // Frosted-glass layers: translucent dark glass with a soft violet rim.\\n        g.fill(left - 5, top - 5, left + W + 5, top + H + 5, 0x263A1C58);\\n        g.fill(left, top, left + W, top + H, 0xC9161724);\\n        g.fill(left + 2, top + 2, left + W - 2, top + 22, 0xB52B2540);\\n        g.fill(left + 2, top + 23, left + W - 2, top + H - 2, 0x7A11131F);\\n        g.outline(left, top, W, H, 0xD6D9B7FF);")
+          s = s.replace('g.text(this.font, "МУЗЫКАЛЬНЫЙ ПЛЕЕР",', 'g.text(this.font, ui("FonMusic Player"),')
+          s = s.replace('g.text(this.font, hint,', 'g.text(this.font, ui(hint),')
+          s = s.replace('g.text(this.font, "Плейлисты",', 'g.text(this.font, ui("Плейлисты"),')
+          s = s.replace('g.text(this.font, "Треки: " + cut(listName, 18),', 'g.text(this.font, ui("Треки: " + cut(listName, 18)),')
+          s = s.replace('g.text(this.font, cut(status, 44),', 'g.text(this.font, ui(cut(status, 44)),')
+          s = s.replace('g.text(this.font, "Добавлять в: " + t,', 'g.text(this.font, ui("Добавлять в: " + t),')
+          s = s.replace('g.text(this.font, "Файлы: fonmusic/music (.mp4 .m4a .wav)",', 'g.text(this.font, ui("Файлы: fonmusic/music (.mp4 .m4a .wav)"),')
+          s = s.replace('g.text(this.font, now,', 'g.text(this.font, ui(now),')
+          s = s.replace('g.text(this.font, time,', 'g.text(this.font, ui(time),')
+          s = s.replace('g.text(this.font, vol,', 'g.text(this.font, ui(vol),')
+          s = s.replace('g.text(this.font, "Громкость",', 'g.text(this.font, ui("Громкость"),')
+          # Apply the bundled sans-serif font to button captions and the screen title.
+          import re
+          s = re.sub(r'Component\\.literal\\("([^"\\\\]*)"\\)', r'ui("\\1")', s)
+          # Restore the literal constructor inside the ui() helper itself.
+          s = s.replace('return ui(value).withStyle(style -> style.withFont', 'return Component.literal(value).withStyle(style -> style.withFont')
+          p.write_text(s)
+          PY
+          mkdir -p "$PROJECT_DIR/src/main/resources/assets/fonmusic/font"
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf "$PROJECT_DIR/src/main/resources/assets/fonmusic/font/inter.ttf"
+          cat > "$PROJECT_DIR/src/main/resources/assets/fonmusic/font/inter.json" <<'FONT'
+          {"providers":[{"type":"ttf","file":"fonmusic:inter.ttf","shift":[0,0],"size":11,"oversample":2.0}]}
+          FONT
+
       - name: Build mod
         run: gradle --no-daemon -p "$PROJECT_DIR" clean build
 
