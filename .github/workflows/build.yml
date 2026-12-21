@@ -31,18 +31,20 @@ jobs:
           test -f fonmusic-player-26.2-ready.zip
           mkdir source
           unzip -q fonmusic-player-26.2-ready.zip -d source
-          test -f source/fonmusic-player/build.gradle
+          PROJECT_DIR="$(dirname "$(find source -name build.gradle -type f -print -quit)")"
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found project at: $PROJECT_DIR"
 
       - name: Build mod
-        working-directory: source/fonmusic-player
-        run: gradle --no-daemon clean build
+        run: gradle --no-daemon -p "$PROJECT_DIR" clean build
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: fonmusic-player-minecraft-26.2
           path: |
-            source/fonmusic-player/build/libs/*.jar
-            !source/fonmusic-player/build/libs/*-sources.jar
+            source/**/build/libs/*.jar
+            !source/**/build/libs/*-sources.jar
           if-no-files-found: error
           retention-days: 14
