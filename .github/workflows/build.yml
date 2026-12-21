@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
@@ -26,15 +26,70 @@ jobs:
         with:
           gradle-version: '9.5.1'
 
-      - name: Extract project
+      - name: Extract project and apply 26.2 build configuration
         run: |
           test -f fonmusic-player-26.2-ready.zip
           mkdir source
           unzip -q fonmusic-player-26.2-ready.zip -d source
           PROJECT_DIR="$(dirname "$(find source -name build.gradle -type f -print -quit)")"
           test -n "$PROJECT_DIR"
+
+          cat > "$PROJECT_DIR/build.gradle" <<'GRADLE'
+          plugins {
+              id 'net.fabricmc.fabric-loom' version '1.17'
+          }
+
+          version = project.mod_version + "+" + project.minecraft_version
+          group = project.maven_group
+
+          base {
+              archivesName = project.archives_base_name
+          }
+
+          repositories {
+              maven { url = "https://maven.fabricmc.net/" }
+              mavenCentral()
+          }
+
+          dependencies {
+              minecraft "com.mojang:minecraft:${project.minecraft_version}"
+              implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+              implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+              implementation "de.sfuhrm:jaad:${project.jaad_version}"
+              include "de.sfuhrm:jaad:${project.jaad_version}"
+          }
+
+          processResources {
+              inputs.property "version", project.version
+              filesMatching("fabric.mod.json") {
+                  expand "version": project.version
+              }
+          }
+
+          tasks.withType(JavaCompile).configureEach {
+              it.options.release = 25
+              it.options.encoding = "UTF-8"
+          }
+
+          java {
+              withSourcesJar()
+          }
+          GRADLE
+
+          cat > "$PROJECT_DIR/gradle.properties" <<'PROPERTIES'
+          org.gradle.jvmargs=-Xmx2G
+          org.gradle.parallel=true
+          minecraft_version=26.2
+          loader_version=0.19.3
+          fabric_version=0.161.2+26.2
+          jaad_version=0.8.7
+          mod_version=1.0.0
+          maven_group=com.example
+          archives_base_name=fonmusic-player
+          PROPERTIES
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Found project at: $PROJECT_DIR"
+          echo "Applied updated Fabric Loom 1.17 configuration to: $PROJECT_DIR"
 
       - name: Build mod
         run: gradle --no-daemon -p "$PROJECT_DIR" clean build
