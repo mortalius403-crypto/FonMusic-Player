@@ -1,0 +1,50 @@
+name: Build FonMusic Player (Minecraft 26.2)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'fonmusic-player-26.2.zip'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.0'
+
+      - name: Extract project archive
+        run: |
+          test -f fonmusic-player-26.2.zip
+          mkdir source
+          unzip -q fonmusic-player-26.2.zip -d source
+
+      - name: Build mod
+        working-directory: source/fonmusic-player
+        run: gradle --no-daemon clean build
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: fonmusic-player-minecraft-26.2
+          path: |
+            source/fonmusic-player/build/libs/*.jar
+            !source/fonmusic-player/build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 14
