@@ -24,7 +24,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.5.1'
+          gradle-version: '9.6.1'
 
       - name: Extract project and apply 26.2 build configuration
         run: |
@@ -36,7 +36,7 @@ jobs:
 
           cat > "$PROJECT_DIR/build.gradle" <<'GRADLE'
           plugins {
-              id 'net.fabricmc.fabric-loom' version '1.17'
+              id 'net.fabricmc.fabric-loom' version '1.17.21'
           }
 
           version = project.mod_version + "+" + project.minecraft_version
