@@ -91,6 +91,14 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Applied updated Fabric Loom 1.17 configuration to: $PROJECT_DIR"
 
+      - name: Upload editable source project
+        uses: actions/upload-artifact@v4
+        with:
+          name: fonmusic-player-source-project
+          path: source/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Build mod
         run: gradle --no-daemon -p "$PROJECT_DIR" clean build
 
